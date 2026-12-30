@@ -1,0 +1,347 @@
+erDiagram
+    public_users {
+        UUID user_id PK
+        TEXT email
+        TEXT password_hash
+        TEXT display_name
+        TEXT role
+        TIMESTAMP recorded_at
+    }
+    public_alembic_version {
+        VARCHAR version_num PK
+    }
+    public_courts {
+        UUID court_id PK
+        TEXT name
+        TEXT level
+        TEXT city
+    }
+    public_advocates {
+        UUID advocate_id PK
+        UUID user_id FK
+        TEXT bar_council_no
+    }
+    public_job_outbox {
+        UUID job_id PK
+        UUID doc_id FK
+        INTEGER version FK
+        TEXT sha256 FK
+        TEXT job_type
+        TEXT status
+        INTEGER attempts
+        TIMESTAMP available_at
+        TIMESTAMP locked_at
+        TEXT last_error
+        TIMESTAMP recorded_at
+        UUID lease_token
+        TIMESTAMP lease_expires_at
+        TEXT language
+        TIMESTAMP completed_at
+    }
+    public_documents {
+        UUID doc_id PK
+        UUID case_id FK
+        TEXT title
+        TEXT doc_type
+        TEXT privilege_level
+        TIMESTAMP recorded_at
+    }
+    public_document_versions {
+        UUID doc_id PK
+        INTEGER version PK
+        TEXT sha256
+        TEXT storage_key
+        BIGINT byte_size
+        TEXT mime_type
+        UUID uploaded_by FK
+        TIMESTAMP recorded_at
+    }
+    public_custody_events {
+        UUID entry_id PK
+        UUID doc_id FK
+        INTEGER version FK
+        BIGINT sequence_no
+        TEXT action
+        UUID actor_id FK
+        TIMESTAMP ts
+        JSONB details
+        TEXT prev_hash
+        TEXT entry_hash
+    }
+    public_hearing_date_revisions {
+        UUID revision_id PK
+        UUID hearing_id FK
+        DATE hearing_date
+        TIMESTAMP effective_at
+        TIMESTAMP recorded_at
+        TEXT origin
+        UUID supersedes_revision_id FK
+        UUID pending_fact_id FK
+        UUID doc_id FK
+        INTEGER version FK
+        TEXT sha256 FK
+        INTEGER source_page
+        UUID source_entry_id FK
+        UUID reviewed_by FK
+        TIMESTAMP reviewed_at
+        TEXT review_reason
+        UUID changed_by FK
+    }
+    public_task_alerts {
+        UUID task_id PK
+        UUID case_id FK
+        TEXT title
+        DATE due_date
+        TEXT status
+    }
+    public_statutes {
+        UUID statute_id PK
+        TEXT act_name
+        TEXT section
+    }
+    public_case_statute {
+        UUID case_id PK
+        UUID statute_id PK
+    }
+    public_payments {
+        UUID payment_id PK
+        UUID invoice_id FK
+        NUMERIC amount
+        DATE paid_on
+        TEXT reference
+        TIMESTAMP recorded_at
+    }
+    public_cases {
+        UUID case_id PK
+        UUID court_id FK
+        TEXT case_no
+        TEXT case_type
+        TEXT status
+        DATE filed_on
+        DATE closed_on
+        TIMESTAMP recorded_at
+    }
+    public_party_contacts {
+        UUID contact_id PK
+        UUID party_id FK
+        TEXT kind
+        TEXT label
+        BYTEA value_ciphertext
+    }
+    public_case_party {
+        UUID case_id PK
+        UUID party_id PK
+        TEXT role PK
+        DATE valid_from PK
+        DATE valid_to
+        TIMESTAMP recorded_at
+    }
+    public_case_advocate {
+        UUID case_id PK
+        UUID advocate_id PK
+        TEXT role PK
+        DATE valid_from PK
+        DATE valid_to
+        TIMESTAMP recorded_at
+    }
+    public_hearings {
+        UUID hearing_id PK
+        UUID case_id FK
+        DATE hearing_date
+        TEXT judge
+        TEXT outcome
+        DATE next_date
+        INTEGER delay_days
+        TIMESTAMP recorded_at
+    }
+    public_tasks {
+        UUID task_id PK
+        UUID case_id FK
+        UUID assigned_to FK
+        TEXT title
+        DATE due_date
+        TEXT status
+        TIMESTAMP recorded_at
+    }
+    public_invoices {
+        UUID invoice_id PK
+        UUID case_id FK
+        TEXT invoice_no
+        NUMERIC amount
+        TEXT currency
+        TEXT status
+        DATE issued_on
+        DATE due_on
+    }
+    public_case_access {
+        UUID case_id PK
+        UUID user_id PK
+        TEXT access_level
+        UUID granted_by FK
+        TIMESTAMP recorded_at
+    }
+    public_parties {
+        UUID party_id PK
+        BYTEA name_ciphertext
+        TEXT party_type
+        TIMESTAMP recorded_at
+        UUID created_by FK
+    }
+    public_pending_facts {
+        UUID fact_id PK
+        UUID case_id FK
+        UUID doc_id FK
+        INTEGER version FK
+        TEXT sha256 FK
+        TEXT fact_type
+        JSONB proposed_value
+        NUMERIC confidence
+        INTEGER source_page
+        UUID source_entry_id FK
+        TEXT model_version
+        TEXT status
+        UUID reviewed_by FK
+        TIMESTAMP reviewed_at
+        TIMESTAMP recorded_at
+        UUID target_hearing_id FK
+        DATE proposed_hearing_date
+        TIMESTAMP hearing_effective_at
+        UUID hearing_base_revision_id FK
+        TEXT review_reason
+        TEXT analysis_key FK
+        TEXT candidate_key
+        TEXT extraction_method
+        TEXT source_excerpt
+        BOOLEAN confidence_available
+    }
+    public_version_blobs {
+        UUID doc_id PK
+        INTEGER version PK
+        UUID gridfs_id
+        TEXT filename
+        TIMESTAMP recorded_at
+    }
+    public_integrity_reports {
+        UUID report_id PK
+        UUID doc_id FK
+        UUID generated_by FK
+        TIMESTAMP recorded_at
+        TEXT report_body
+        TEXT sha256
+    }
+    public_trained_analysis_registry {
+        TEXT analysis_key PK
+        UUID doc_id FK
+        INTEGER version FK
+        TEXT sha256 FK
+        TEXT model_sha256
+        TEXT result_sha256
+        TIMESTAMP recorded_at
+    }
+    public_analysis_results {
+        TEXT analysis_key PK
+        UUID doc_id FK
+        INTEGER version FK
+        TEXT sha256 FK
+        TEXT pipeline_version
+        TEXT language
+        TEXT result_sha256
+        UUID job_id FK
+        TIMESTAMP recorded_at
+    }
+    public_activity_events {
+        UUID event_id PK
+        UUID actor_id FK
+        TEXT principal
+        UUID case_id FK
+        UUID doc_id FK
+        INTEGER version
+        TEXT action
+        JSONB details
+        TIMESTAMP recorded_at
+    }
+    auth_sessions {
+        TEXT token_hash PK
+        UUID user_id FK
+        TIMESTAMP expires_at
+    }
+    auth_login_attempts {
+        TEXT email PK
+        INTEGER failures
+        TIMESTAMP window_start
+    }
+    vault_uploads {
+        UUID upload_id PK
+        UUID actor_id FK
+        TEXT fingerprint
+        JSONB payload
+        TEXT sha256
+        BIGINT byte_size
+        TEXT mime_type
+        TEXT filename
+        TEXT state
+        UUID case_id FK
+        UUID doc_id FK
+        INTEGER version FK
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+    ocr_audit_deliveries {
+        UUID event_id PK
+        TEXT body_sha256
+        TIMESTAMP delivered_at
+    }
+    public_users ||--o| public_advocates : "user_id"
+    public_document_versions ||--o{ public_job_outbox : "doc_id, version, sha256"
+    public_cases ||--o{ public_documents : "case_id"
+    public_documents ||--o{ public_document_versions : "doc_id"
+    public_users ||--o{ public_document_versions : "uploaded_by"
+    public_users ||--o{ public_custody_events : "actor_id"
+    public_document_versions ||--o{ public_custody_events : "doc_id, version"
+    public_users |o--o{ public_hearing_date_revisions : "changed_by"
+    public_document_versions |o--o{ public_hearing_date_revisions : "doc_id, version, sha256"
+    public_hearings ||--o{ public_hearing_date_revisions : "hearing_id"
+    public_pending_facts |o--o| public_hearing_date_revisions : "pending_fact_id"
+    public_advocates |o--o{ public_hearing_date_revisions : "reviewed_by"
+    public_custody_events |o--o{ public_hearing_date_revisions : "source_entry_id, doc_id, version"
+    public_hearing_date_revisions |o--o{ public_hearing_date_revisions : "supersedes_revision_id, hearing_id"
+    public_cases ||--o{ public_task_alerts : "case_id"
+    public_tasks ||--o| public_task_alerts : "task_id"
+    public_cases ||--o{ public_case_statute : "case_id"
+    public_statutes ||--o{ public_case_statute : "statute_id"
+    public_invoices ||--o{ public_payments : "invoice_id"
+    public_courts ||--o{ public_cases : "court_id"
+    public_parties ||--o{ public_party_contacts : "party_id"
+    public_cases ||--o{ public_case_party : "case_id"
+    public_parties ||--o{ public_case_party : "party_id"
+    public_advocates ||--o{ public_case_advocate : "advocate_id"
+    public_cases ||--o{ public_case_advocate : "case_id"
+    public_cases ||--o{ public_hearings : "case_id"
+    public_users |o--o{ public_tasks : "assigned_to"
+    public_cases ||--o{ public_tasks : "case_id"
+    public_cases ||--o{ public_invoices : "case_id"
+    public_cases ||--o{ public_case_access : "case_id"
+    public_users ||--o{ public_case_access : "granted_by"
+    public_users ||--o{ public_case_access : "user_id"
+    public_users |o--o{ public_parties : "created_by"
+    public_hearing_date_revisions |o--o{ public_pending_facts : "hearing_base_revision_id, target_hearing_id"
+    public_hearings |o--o{ public_pending_facts : "target_hearing_id, case_id"
+    public_analysis_results |o--o{ public_pending_facts : "analysis_key"
+    public_documents ||--o{ public_pending_facts : "case_id, doc_id"
+    public_document_versions ||--o{ public_pending_facts : "doc_id, version, sha256"
+    public_advocates |o--o{ public_pending_facts : "reviewed_by"
+    public_custody_events ||--o{ public_pending_facts : "source_entry_id, doc_id, version"
+    public_document_versions ||--o| public_version_blobs : "doc_id, version"
+    public_documents ||--o{ public_integrity_reports : "doc_id"
+    public_users ||--o{ public_integrity_reports : "generated_by"
+    public_document_versions ||--o{ public_trained_analysis_registry : "doc_id, version, sha256"
+    public_document_versions ||--o{ public_analysis_results : "doc_id, version, sha256"
+    public_job_outbox ||--o{ public_analysis_results : "job_id"
+    public_users |o--o{ public_activity_events : "actor_id"
+    public_cases |o--o{ public_activity_events : "case_id"
+    public_documents |o--o{ public_activity_events : "doc_id"
+    public_users ||--o{ auth_sessions : "user_id"
+    public_users ||--o{ vault_uploads : "actor_id"
+    public_cases |o--o{ vault_uploads : "case_id"
+    public_document_versions |o--o{ vault_uploads : "doc_id, version"
+    public_activity_events ||--o| ocr_audit_deliveries : "event_id"
